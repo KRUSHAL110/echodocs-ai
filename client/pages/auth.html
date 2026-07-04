@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EchoDocs AI – Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles/main.css" />
+  <link rel="stylesheet" href="/styles/auth.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎙️</text></svg>" />
+</head>
+<body>
+  <div id="toast-container"></div>
+
+  <!-- Background blobs -->
+  <div class="auth-bg">
+    <div class="auth-bg-blob auth-bg-blob-1"></div>
+    <div class="auth-bg-blob auth-bg-blob-2"></div>
+    <div class="auth-bg-blob auth-bg-blob-3"></div>
+  </div>
+
+  <div class="auth-card">
+
+    <!-- Logo -->
+    <div class="auth-logo">
+      <div class="auth-logo-icon">🎙️</div>
+      <span class="auth-logo-name">EchoDocs AI</span>
+    </div>
+
+    <!-- ===================== LOGIN ===================== -->
+    <div id="viewLogin">
+      <div class="auth-heading">
+        <h2 class="auth-title">Welcome back 👋</h2>
+        <p class="auth-subtitle">Sign in to continue</p>
+      </div>
+
+      <!-- Error banner -->
+      <div id="loginErr" class="err-banner hidden">
+        <span>⚠️</span><span id="loginErrText"></span>
+      </div>
+
+      <!-- Google -->
+      <a href="/api/auth/google" class="btn-google" id="loginGoogleBtn" onclick="this.classList.add('loading');this.innerHTML='<div class=\'spin\'></div> Connecting...'">
+        <svg width="20" height="20" viewBox="0 0 48 48">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        Continue with Google
+      </a>
+
+      <div class="auth-or">
+        <div class="auth-or-line"></div>
+        <span class="auth-or-text">or continue with</span>
+        <div class="auth-or-line"></div>
+      </div>
+
+      <!-- Method: Email / Phone -->
+      <div class="method-switcher">
+        <button class="method-btn active" id="loginEmailTab" onclick="switchMethod('login','email',this)">✉️ Email</button>
+        <button class="method-btn" id="loginPhoneTab"  onclick="switchMethod('login','phone',this)">📱 Phone</button>
+      </div>
+
+      <!-- Email form -->
+      <div id="loginEmailForm">
+        <form onsubmit="doLogin(event)" novalidate>
+          <div class="field">
+            <label class="field-label">Email address</label>
+            <div class="field-wrap">
+              <span class="field-icon">✉️</span>
+              <input id="lEmail" type="email" class="field-input"
+                placeholder="you@example.com" autocomplete="email"
+                oninput="liveEmail(this)" />
+            </div>
+            <div class="field-hint" id="lEmailHint"></div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Password</label>
+            <div class="field-wrap">
+              <span class="field-icon">🔒</span>
+              <input id="lPass" type="password" class="field-input"
+                placeholder="Enter your password" autocomplete="current-password" />
+              <button type="button" class="eye-btn" onclick="toggleEye('lPass',this)">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="auth-options-row">
+            <label class="remember"><input type="checkbox" id="lRemember" /> Remember me</label>
+            <button type="button" class="forgot-btn" onclick="showView('viewForgot')">Forgot password?</button>
+          </div>
+
+          <button type="submit" class="btn-submit" id="loginSubmit">Sign In →</button>
+        </form>
+      </div>
+
+      <!-- Phone OTP form -->
+      <div id="loginPhoneForm" class="hidden">
+        <!-- Step 1: Enter phone -->
+        <div id="loginPhoneStep1">
+          <div class="field">
+            <label class="field-label">Mobile Number</label>
+            <div class="phone-row">
+              <!-- Country selector -->
+              <div style="position:relative;flex-shrink:0;">
+                <button type="button" class="country-pill" id="lCountryBtn" onclick="toggleDrop('lDrop','lCountryBtn')">
+                  <span id="lFlag">🇮🇳</span>
+                  <span id="lCode">+91</span>
+                  <span class="country-caret">▼</span>
+                </button>
+                <div class="country-drop" id="lDrop">
+                  <div class="country-search-box">
+                    <input class="country-search-inp" type="text" placeholder="🔍 Search country..." oninput="filterDrop(this.value,'lList','l')" />
+                  </div>
+                  <div class="country-list" id="lList"></div>
+                </div>
+              </div>
+              <input type="tel" id="lPhone" class="phone-inp"
+                placeholder="98765 43210" maxlength="15" oninput="fmtPhone(this)" />
+            </div>
+            <div class="field-hint" id="lPhoneHint"></div>
+          </div>
+          <button type="button" class="btn-submit" onclick="sendOtp('login')">
+            <span id="loginOtpSendTxt">Send OTP →</span>
+          </button>
+        </div>
+
+        <!-- Step 2: Enter OTP -->
+        <div class="otp-screen" id="loginOtpStep">
+          <div class="otp-phone-badge">
+            <span>📱</span>
+            <span class="otp-phone-num" id="loginOtpNum">+91 98765 43210</span>
+            <button class="otp-change" onclick="backToPhone('login')">Change</button>
+          </div>
+
+          <p class="otp-label">Enter the <strong>6-digit OTP</strong> sent to your phone</p>
+
+          <div class="demo-banner hidden" id="loginDemoBanner">
+            🧪 Demo OTP: <strong id="loginDemoCode">------</strong>
+          </div>
+
+          <div class="otp-boxes" id="loginOtpBoxes">
+            <input class="otp-box" maxlength="1" inputmode="numeric" />
+            <input class="otp-box" maxlength="1" inputmode="numeric" />
+            <input class="otp-box" maxlength="1" inputmode="numeric" />
+            <input class="otp-box" maxlength="1" inputmode="numeric" />
+            <input class="otp-box" maxlength="1" inputmode="numeric" />
+            <input class="otp-box" maxlength="1" inputmode="numeric" />
+          </div>
+
+          <div class="otp-resend">
+            Resend in <span class="otp-timer" id="loginTimerTxt">0:59</span>
+            <button class="resend-btn" id="loginResend" onclick="resendOtp('login')">Resend OTP</button>
+          </div>
+
+          <button type="button" class="btn-submit" onclick="verifyOtp('login')">
+            <span id="loginVerifyTxt">Verify & Sign In →</span>
+          </button>
+        </div>
+      </div>
+
+      <p class="auth-switch">No account? <a onclick="showView('viewRegister')">Sign up free →</a></p>
+    </div>
+
+    <!-- ===================== REGISTER ===================== -->
+    <div id="viewRegister" class="hidden">
+      <a class="back-link" onclick="showView('viewLogin')">← Back</a>
+      <div class="auth-heading">
+        <h2 class="auth-title">Create account ✨</h2>
+        <p class="auth-subtitle">Start free — no credit card needed</p>
+      </div>
+
+      <div id="regErr" class="err-banner hidden">
+        <span>⚠️</span><span id="regErrText"></span>
+      </div>
+
+      <!-- Google -->
+      <a href="/api/auth/google" class="btn-google" onclick="this.classList.add('loading');this.innerHTML='<div class=\'spin\'></div> Connecting...'">
+        <svg width="20" height="20" viewBox="0 0 48 48">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        Sign up with Google
+      </a>
+
+      <div class="auth-or">
+        <div class="auth-or-line"></div>
+        <span class="auth-or-text">or register with</span>
+        <div class="auth-or-line"></div>
+      </div>
+
+      <div class="method-switcher">
+        <button class="method-btn active" onclick="switchMethod('reg','email',this)">✉️ Email</button>
+        <button class="method-btn" onclick="switchMethod('reg','phone',this)">📱 Phone</button>
+      </div>
+
+      <!-- Email register -->
+      <div id="regEmailForm">
+        <form onsubmit="doRegister(event)" novalidate>
+          <div class="field">
+            <label class="field-label">Full Name</label>
+            <div class="field-wrap">
+              <span class="field-icon">👤</span>
+              <input id="rName" type="text" class="field-input"
+                placeholder="John Doe" autocomplete="name"
+                oninput="liveName(this)" />
+            </div>
+            <div class="field-hint" id="rNameHint"></div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Email address</label>
+            <div class="field-wrap">
+              <span class="field-icon">✉️</span>
+              <input id="rEmail" type="email" class="field-input"
+                placeholder="you@example.com" autocomplete="email"
+                oninput="liveEmail(this,'rEmailHint')" />
+            </div>
+            <div class="field-hint" id="rEmailHint"></div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Password</label>
+            <div class="field-wrap">
+              <span class="field-icon">🔒</span>
+              <input id="rPass" type="password" class="field-input"
+                placeholder="Min. 6 characters" autocomplete="new-password"
+                oninput="pwdStrength(this.value)" />
+              <button type="button" class="eye-btn" onclick="toggleEye('rPass',this)">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                </svg>
+              </button>
+            </div>
+            <div id="pwdStrengthWrap" style="display:none;margin-top:7px;">
+              <div class="pwd-bars" id="pwdBars">
+                <div class="pwd-bar"></div><div class="pwd-bar"></div>
+                <div class="pwd-bar"></div><div class="pwd-bar"></div>
+              </div>
+              <span class="pwd-label" id="pwdLabel"></span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit" id="regSubmit">Create Free Account →</button>
+        </form>
+      </div>
+
+      <!-- Phone register -->
+      <div id="regPhoneForm" class="hidden">
+        <div id="regPhoneStep1">
+          <div class="field">
+            <label class="field-label">Your Name</label>
+            <div class="field-wrap">
+              <span class="field-icon">👤</span>
+              <input id="rPhoneName" type="text" class="field-input" placeholder="John Doe" />
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">Mobile Number</label>
+            <div class="phone-row">
+              <div style="position:relative;flex-shrink:0;">
+                <button type="button" class="country-pill" id="rCountryBtn" onclick="toggleDrop('rDrop','rCountryBtn')">
+                  <span id="rFlag">🇮🇳</span>
+                  <span id="rCode">+91</span>
+                  <span class="country-caret">▼</span>
+                </button>
+                <div class="country-drop" id="rDrop">
+                  <div class="country-search-box">
+                    <input class="country-search-inp" type="text" placeholder="🔍 Search country..." oninput="filterDrop(this.value,'rList','r')" />
+                  </div>
+                  <div class="country-list" id="rList"></div>
+                </div>
+              </div>
+              <input type="tel" id="rPhone" class="phone-inp"
+                placeholder="98765 43210" maxlength="15" oninput="fmtPhone(this)" />
+            </div>
+          </div>
+          <button type="button" class="btn-submit" onclick="sendOtp('reg')">
+            <span id="regOtpSendTxt">Send OTP →</span>
+          </button>
+        </div>
+
+        <div class="otp-screen" id="regOtpStep">
+          <div class="otp-phone-badge">
+            <span>📱</span>
+            <span class="otp-phone-num" id="regOtpNum">+91 98765 43210</span>
+            <button class="otp-change" onclick="backToPhone('reg')">Change</button>
+          </div>
+
+          <p class="otp-label">Enter the <strong>6-digit OTP</strong> sent to your phone</p>
+
+          <div class="demo-banner hidden" id="regDemoBanner">
+            🧪 Demo OTP: <strong id="regDemoCode">------</strong>
+          </div>
+
+          <div class="otp-boxes" id="regOtpBoxes">
+            <input class="otp-box" maxlength="1" inputmode="numeric" />
+            <input class="otp-box" maxlength="1" inputmode="numeric" />
+            <input class="otp-box" maxlength="1" inputmode="numeric" />
+            <input class="otp-box" maxlength="1" inputmode="numeric" />
+            <input class="otp-box" maxlength="1" inputmode="numeric" />
+            <input class="otp-box" maxlength="1" inputmode="numeric" />
+          </div>
+
+          <div class="otp-resend">
+            Resend in <span class="otp-timer" id="regTimerTxt">0:59</span>
+            <button class="resend-btn" id="regResend" onclick="resendOtp('reg')">Resend OTP</button>
+          </div>
+
+          <button type="button" class="btn-submit" onclick="verifyOtp('reg')">
+            <span id="regVerifyTxt">Verify & Create Account →</span>
+          </button>
+        </div>
+      </div>
+
+      <p class="auth-switch">Have an account? <a onclick="showView('viewLogin')">Sign in →</a></p>
+      <p class="auth-terms">By signing up you agree to our <a href="#">Terms</a> & <a href="#">Privacy Policy</a></p>
+    </div>
+
+    <!-- ===================== FORGOT ===================== -->
+    <div id="viewForgot" class="hidden">
+      <a class="back-link" onclick="showView('viewLogin')">← Back to Sign In</a>
+      <div class="auth-heading">
+        <h2 class="auth-title">Reset password 🔑</h2>
+        <p class="auth-subtitle">We'll email you a reset link</p>
+      </div>
+
+      <div id="forgotSuccess" class="err-banner hidden" style="background:rgba(34,197,94,0.07);border-color:rgba(34,197,94,0.2);color:#15803D;">
+        <span>✅</span><span id="forgotSuccessText"></span>
+      </div>
+
+      <form onsubmit="doForgot(event)" novalidate>
+        <div class="field">
+          <label class="field-label">Email address</label>
+          <div class="field-wrap">
+            <span class="field-icon">✉️</span>
+            <input id="forgotEmail" type="email" class="field-input" placeholder="you@example.com" />
+          </div>
+        </div>
+        <button type="submit" class="btn-submit" id="forgotSubmit">Send Reset Link →</button>
+      </form>
+    </div>
+
+  </div><!-- /auth-card -->
+
+  <script src="/scripts/app.js"></script>
+  <script src="/scripts/auth.js"></script>
+
+  <script>
+  // ===================================================
+  // Country data
+  // ===================================================
+  const COUNTRIES = [
+    {f:'🇮🇳',n:'India',c:'+91'},{f:'🇺🇸',n:'USA',c:'+1'},{f:'🇬🇧',n:'UK',c:'+44'},
+    {f:'🇦🇺',n:'Australia',c:'+61'},{f:'🇨🇦',n:'Canada',c:'+1'},{f:'🇩🇪',n:'Germany',c:'+49'},
+    {f:'🇫🇷',n:'France',c:'+33'},{f:'🇯🇵',n:'Japan',c:'+81'},{f:'🇨🇳',n:'China',c:'+86'},
+    {f:'🇧🇷',n:'Brazil',c:'+55'},{f:'🇿🇦',n:'South Africa',c:'+27'},{f:'🇦🇪',n:'UAE',c:'+971'},
+    {f:'🇸🇬',n:'Singapore',c:'+65'},{f:'🇵🇰',n:'Pakistan',c:'+92'},{f:'🇧🇩',n:'Bangladesh',c:'+880'},
+    {f:'🇮🇩',n:'Indonesia',c:'+62'},{f:'🇲🇽',n:'Mexico',c:'+52'},{f:'🇷🇺',n:'Russia',c:'+7'},
+    {f:'🇮🇹',n:'Italy',c:'+39'},{f:'🇪🇸',n:'Spain',c:'+34'},{f:'🇰🇷',n:'South Korea',c:'+82'},
+    {f:'🇳🇱',n:'Netherlands',c:'+31'},{f:'🇹🇷',n:'Turkey',c:'+90'},{f:'🇸🇦',n:'Saudi Arabia',c:'+966'},
+    {f:'🇲🇾',n:'Malaysia',c:'+60'},{f:'🇳🇬',n:'Nigeria',c:'+234'},{f:'🇧🇪',n:'Belgium',c:'+32'},
+    {f:'🇵🇭',n:'Philippines',c:'+63'},{f:'🇹🇭',n:'Thailand',c:'+66'},{f:'🇸🇪',n:'Sweden',c:'+46'},
+  ];
+
+  const selCountry = { l: COUNTRIES[0], r: COUNTRIES[0] };
+  const otpTimers  = { login: null, reg: null };
+  const pendingPhone = { login: '', reg: '' };
+
+  // ===================================================
+  // Init
+  // ===================================================
+  document.addEventListener('DOMContentLoaded', () => {
+    if (isLoggedIn()) { window.location.href = '/dashboard'; return; }
+    if (window.location.pathname === '/register') showView('viewRegister');
+    renderList('lList', 'l');
+    renderList('rList', 'r');
+    initOtp('loginOtpBoxes');
+    initOtp('regOtpBoxes');
+    document.addEventListener('click', e => {
+      if (!e.target.closest('[id$="CountryBtn"]') && !e.target.closest('.country-drop')) {
+        document.querySelectorAll('.country-drop').forEach(d => d.classList.remove('open'));
+        document.querySelectorAll('.country-pill').forEach(b => b.classList.remove('open'));
+      }
+    });
+    // Check Google redirect
+    const p = new URLSearchParams(window.location.search);
+    if (p.get('token') && p.get('login') === 'success') {
+      setToken(p.get('token'));
+      window.history.replaceState({}, '', '/');
+      window.location.href = '/dashboard';
+    }
+  });
+
+  // ===================================================
+  // View switching
+  // ===================================================
+  function showView(id) {
+    ['viewLogin','viewRegister','viewForgot'].forEach(v => {
+      document.getElementById(v)?.classList.toggle('hidden', v !== id);
+    });
+  }
+
+  function switchMethod(form, method, btn) {
+    btn.closest('.method-switcher').querySelectorAll('.method-btn')
+       .forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    if (form === 'login') {
+      toggle('loginEmailForm',  method === 'email');
+      toggle('loginPhoneForm',  method === 'phone');
+    } else {
+      toggle('regEmailForm',    method === 'email');
+      toggle('regPhoneForm',    method === 'phone');
+    }
+  }
+
+  function toggle(id, show) {
+    document.getElementById(id)?.classList.toggle('hidden', !show);
+  }
+
+  // ===================================================
+  // Email login / register
+  // ===================================================
+  async function doLogin(e) {
+    e.preventDefault();
+    const email = document.getElementById('lEmail').value.trim();
+    const pass  = document.getElementById('lPass').value;
+    if (!email || !pass) { showErr('loginErr','loginErrText','Please fill in all fields'); return; }
+    setBtnLoad('loginSubmit', true, 'Signing in...');
+    hideErr('loginErr');
+    try {
+      const data = await api('/auth/login', 'POST', { email, password: pass });
+      setToken(data.token);
+      showToast('Welcome back! 🎉', 'success');
+      setTimeout(() => window.location.href = '/dashboard', 500);
+    } catch (err) {
+      showErr('loginErr','loginErrText', err.message);
+      setBtnLoad('loginSubmit', false, 'Sign In →');
+    }
+  }
+
+  async function doRegister(e) {
+    e.preventDefault();
+    const name  = document.getElementById('rName').value.trim();
+    const email = document.getElementById('rEmail').value.trim();
+    const pass  = document.getElementById('rPass').value;
+    if (!name)  { showErr('regErr','regErrText','Please enter your name'); return; }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showErr('regErr','regErrText','Enter a valid email'); return; }
+    if (!pass || pass.length < 6) { showErr('regErr','regErrText','Password must be at least 6 characters'); return; }
+    setBtnLoad('regSubmit', true, 'Creating account...');
+    hideErr('regErr');
+    try {
+      const data = await api('/auth/register', 'POST', { name, email, password: pass });
+      setToken(data.token);
+      showToast('Account created! 🎉', 'success');
+      setTimeout(() => window.location.href = '/dashboard', 500);
+    } catch (err) {
+      showErr('regErr','regErrText', err.message);
+      setBtnLoad('regSubmit', false, 'Create Free Account →');
+    }
+  }
+
+  async function doForgot(e) {
+    e.preventDefault();
+    const email = document.getElementById('forgotEmail').value.trim();
+    if (!email) return;
+    setBtnLoad('forgotSubmit', true, 'Sending...');
+    await new Promise(r => setTimeout(r, 800));
+    const el = document.getElementById('forgotSuccess');
+    const tx = document.getElementById('forgotSuccessText');
+    if (el && tx) { tx.textContent = `Reset link sent to ${email}`; el.classList.remove('hidden'); }
+    setBtnLoad('forgotSubmit', false, 'Send Reset Link →');
+  }
+
+  // ===================================================
+  // Phone OTP
+  // ===================================================
+  async function sendOtp(type) {
+    const isLogin = type === 'login';
+    const phone   = document.getElementById(isLogin ? 'lPhone' : 'rPhone').value;
+    const code    = document.getElementById(isLogin ? 'lCode'  : 'rCode').textContent;
+    const hintId  = isLogin ? 'lPhoneHint' : null;
+    const cleanPh = phone.replace(/\D/g,'');
+
+    if (cleanPh.length < 7) {
+      if (hintId) setHint(hintId, 'Enter a valid phone number', 'err');
+      return;
+    }
+
+    const sendTxt = isLogin ? 'loginOtpSendTxt' : 'regOtpSendTxt';
+    setBtnLoad(sendTxt, true, 'Sending OTP...');
+    pendingPhone[type] = cleanPh;
+
+    try {
+      const data = await api('/auth/phone/send-otp', 'POST', { phone: cleanPh, countryCode: code });
+      const dispNum = `${code} ${phone}`;
+
+      // Show OTP step
+      document.getElementById(isLogin ? 'loginPhoneStep1' : 'regPhoneStep1').style.display = 'none';
+      document.getElementById(isLogin ? 'loginOtpStep'   : 'regOtpStep').classList.add('show');
+      document.getElementById(isLogin ? 'loginOtpNum'    : 'regOtpNum').textContent = dispNum;
+
+      if (data.demo_otp) {
+        const db = document.getElementById(isLogin ? 'loginDemoBanner' : 'regDemoBanner');
+        const dc = document.getElementById(isLogin ? 'loginDemoCode'   : 'regDemoCode');
+        if (db) db.classList.remove('hidden');
+        if (dc) dc.textContent = data.demo_otp;
+      }
+
+      startTimer(type);
+      document.querySelector(`#${isLogin ? 'loginOtpBoxes' : 'regOtpBoxes'} .otp-box`)?.focus();
+      showToast('OTP sent! Check your phone 📱', 'success');
+    } catch (err) {
+      showToast(err.message || 'Failed to send OTP', 'error');
+    } finally {
+      setBtnLoad(sendTxt, false, 'Send OTP →');
+    }
+  }
+
+  async function verifyOtp(type) {
+    const isLogin = type === 'login';
+    const otp     = getOtp(isLogin ? 'loginOtpBoxes' : 'regOtpBoxes');
+    const phone   = pendingPhone[type];
+    const name    = isLogin ? undefined : document.getElementById('rPhoneName')?.value?.trim();
+    const verTxt  = isLogin ? 'loginVerifyTxt' : 'regVerifyTxt';
+    const boxId   = isLogin ? 'loginOtpBoxes'  : 'regOtpBoxes';
+
+    if (otp.length < 6) { shakeBoxes(boxId); showToast('Enter all 6 digits', 'warning'); return; }
+
+    setBtnLoad(verTxt, true, 'Verifying...');
+    try {
+      const data = await api('/auth/phone/verify-otp', 'POST', { phone, otp, name });
+      setToken(data.token);
+      showToast('Verified! Redirecting... 🎉', 'success');
+      setTimeout(() => window.location.href = '/dashboard', 600);
+    } catch (err) {
+      shakeBoxes(boxId);
+      showToast(err.message || 'Invalid OTP', 'error');
+      setBtnLoad(verTxt, false, isLogin ? 'Verify & Sign In →' : 'Verify & Create Account →');
+    }
+  }
+
+  async function resendOtp(type) {
+    await sendOtp(type);
+  }
+
+  function backToPhone(type) {
+    const isLogin = type === 'login';
+    document.getElementById(isLogin ? 'loginPhoneStep1' : 'regPhoneStep1').style.display = '';
+    document.getElementById(isLogin ? 'loginOtpStep'   : 'regOtpStep').classList.remove('show');
+    clearInterval(otpTimers[type]);
+  }
+
+  // ===================================================
+  // OTP input behaviour
+  // ===================================================
+  function initOtp(wrapperId) {
+    const boxes = document.querySelectorAll(`#${wrapperId} .otp-box`);
+    boxes.forEach((box, i) => {
+      box.addEventListener('input', e => {
+        const v = e.target.value.replace(/\D/,'');
+        e.target.value = v ? v[0] : '';
+        if (v) { box.classList.add('filled'); if (i < boxes.length-1) boxes[i+1].focus(); }
+        else   box.classList.remove('filled');
+      });
+      box.addEventListener('keydown', e => {
+        if (e.key === 'Backspace' && !box.value && i > 0) {
+          boxes[i-1].focus(); boxes[i-1].value = ''; boxes[i-1].classList.remove('filled');
+        }
+      });
+      box.addEventListener('paste', e => {
+        e.preventDefault();
+        const txt = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g,'');
+        [...txt].slice(0,6).forEach((ch,j) => { if (boxes[j]) { boxes[j].value=ch; boxes[j].classList.add('filled'); }});
+        const next = Math.min(txt.length, boxes.length-1);
+        boxes[next].focus();
+      });
+    });
+  }
+
+  function getOtp(id) {
+    return [...document.querySelectorAll(`#${id} .otp-box`)].map(b => b.value).join('');
+  }
+
+  function shakeBoxes(id) {
+    document.querySelectorAll(`#${id} .otp-box`).forEach(b => {
+      b.classList.add('err'); setTimeout(() => b.classList.remove('err'), 600);
+    });
+  }
+
+  // ===================================================
+  // OTP Timer
+  // ===================================================
+  function startTimer(type) {
+    let s = 59;
+    const isLogin = type === 'login';
+    const timerEl  = document.getElementById(isLogin ? 'loginTimerTxt' : 'regTimerTxt');
+    const resendEl = document.getElementById(isLogin ? 'loginResend'   : 'regResend');
+    if (timerEl)  { timerEl.style.display='inline'; timerEl.textContent='0:59'; }
+    if (resendEl)  resendEl.classList.remove('show');
+    clearInterval(otpTimers[type]);
+    otpTimers[type] = setInterval(() => {
+      s--;
+      if (timerEl) timerEl.textContent = `0:${s.toString().padStart(2,'0')}`;
+      if (s <= 0) {
+        clearInterval(otpTimers[type]);
+        if (timerEl)  timerEl.style.display = 'none';
+        if (resendEl) resendEl.classList.add('show');
+      }
+    }, 1000);
+  }
+
+  // ===================================================
+  // Country selector
+  // ===================================================
+  function renderList(listId, pfx, filter = '') {
+    const list = document.getElementById(listId);
+    if (!list) return;
+    const filtered = COUNTRIES.filter(c => c.n.toLowerCase().includes(filter.toLowerCase()) || c.c.includes(filter));
+    list.innerHTML = filtered.map(c => `
+      <div class="country-opt ${selCountry[pfx]?.c===c.c && selCountry[pfx]?.n===c.n?'sel':''}"
+        onclick="pickCountry('${pfx}','${c.f}','${c.n}','${c.c}')">
+        <span style="font-size:1.1rem;">${c.f}</span>
+        <span>${c.n}</span>
+        <span class="country-opt-code">${c.c}</span>
+      </div>`).join('');
+  }
+
+  function filterDrop(val, listId, pfx) { renderList(listId, pfx, val); }
+
+  function pickCountry(pfx, flag, name, code) {
+    selCountry[pfx] = { f:flag, n:name, c:code };
+    document.getElementById(`${pfx==='l'?'l':'r'}Flag`).textContent = flag;
+    document.getElementById(`${pfx==='l'?'l':'r'}Code`).textContent = code;
+    const dropId = pfx === 'l' ? 'lDrop' : 'rDrop';
+    const btnId  = pfx === 'l' ? 'lCountryBtn' : 'rCountryBtn';
+    document.getElementById(dropId).classList.remove('open');
+    document.getElementById(btnId).classList.remove('open');
+    renderList(pfx==='l'?'lList':'rList', pfx);
+  }
+
+  function toggleDrop(dropId, btnId) {
+    const drop = document.getElementById(dropId);
+    const btn  = document.getElementById(btnId);
+    const open = drop.classList.contains('open');
+    document.querySelectorAll('.country-drop').forEach(d => d.classList.remove('open'));
+    document.querySelectorAll('.country-pill').forEach(b => b.classList.remove('open'));
+    if (!open) {
+      drop.classList.add('open'); btn.classList.add('open');
+      setTimeout(() => drop.querySelector('.country-search-inp')?.focus(), 60);
+    }
+  }
+
+  // ===================================================
+  // Live validation
+  // ===================================================
+  const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  function liveEmail(input, hintId = 'lEmailHint') {
+    if (!input.value) { clearField(input, hintId); return; }
+    if (emailRe.test(input.value)) { input.classList.add('valid'); input.classList.remove('invalid'); setHint(hintId,'✓ Valid email','ok'); }
+    else { input.classList.add('invalid'); input.classList.remove('valid'); setHint(hintId,'Enter a valid email','err'); }
+  }
+  function liveName(input) {
+    if (!input.value.trim()) { clearField(input,'rNameHint'); return; }
+    if (input.value.trim().length >= 2) { input.classList.add('valid'); input.classList.remove('invalid'); setHint('rNameHint','✓ Looks good','ok'); }
+    else { input.classList.add('invalid'); setHint('rNameHint','At least 2 characters','err'); }
+  }
+  function clearField(input, hintId) {
+    input.classList.remove('valid','invalid');
+    setHint(hintId, '', '');
+  }
+  function setHint(id, msg, type) {
+    const el = document.getElementById(id);
+    if (el) { el.textContent = msg; el.className = `field-hint ${type}`; }
+  }
+
+  function pwdStrength(val) {
+    const wrap  = document.getElementById('pwdStrengthWrap');
+    const bars  = document.getElementById('pwdBars');
+    const label = document.getElementById('pwdLabel');
+    if (!wrap) return;
+    if (!val) { wrap.style.display='none'; return; }
+    wrap.style.display = 'block';
+    let s = 0;
+    if (val.length >= 8) s++;
+    if (/[A-Z]/.test(val)) s++;
+    if (/[0-9]/.test(val)) s++;
+    if (/[^A-Za-z0-9]/.test(val)) s++;
+    bars.className = `pwd-bars strength-${s}`;
+    label.textContent = ['','Weak 😟','Fair 🙂','Good 💪','Strong 🔒'][s] || '';
+  }
+
+  function fmtPhone(input) {
+    input.value = input.value.replace(/\D/g,'').slice(0,15);
+  }
+
+  function toggleEye(id, btn) {
+    const inp = document.getElementById(id);
+    if (!inp) return;
+    const show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    btn.querySelector('svg').innerHTML = show
+      ? `<path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>`
+      : `<path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>`;
+  }
+
+  // ===================================================
+  // Helpers
+  // ===================================================
+  function showErr(bannerId, textId, msg) {
+    const b = document.getElementById(bannerId); const t = document.getElementById(textId);
+    if (b) b.classList.remove('hidden');
+    if (t) t.textContent = msg;
+  }
+  function hideErr(id) { document.getElementById(id)?.classList.add('hidden'); }
+
+  function setBtnLoad(elId, loading, text) {
+    const el = document.getElementById(elId); if (!el) return;
+    const btn = el.closest ? el.closest('button') || el : el;
+    if (btn.tagName === 'BUTTON') btn.disabled = loading;
+    if (loading) el.innerHTML = `<div class="spin"></div> ${text}`;
+    else el.textContent = text;
+  }
+
+  async function api(path, method, body) {
+    const token = getToken();
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    const res  = await fetch(`/api${path}`, { method, headers, body: JSON.stringify(body) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Request failed');
+    return data;
+  }
+  </script>
+</body>
+</html>

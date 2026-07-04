@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EchoDocs AI – Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles/main.css" />
+  <link rel="stylesheet" href="/styles/dashboard.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎙️</text></svg>" />
+</head>
+<body>
+<div id="toast-container"></div>
+
+<div class="app">
+
+  <!-- =========== SIDEBAR =========== -->
+  <aside class="sidebar" id="sidebar">
+    <a href="/" class="sidebar-brand">
+      <div class="sidebar-brand-icon">🎙️</div>
+      <span class="sidebar-brand-name">EchoDocs AI</span>
+    </a>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" onclick="showPage('home',this)">
+        <span class="nav-item-icon">🏠</span> Home
+      </button>
+      <button class="nav-item" onclick="showPage('docs',this)">
+        <span class="nav-item-icon">📁</span> My Documents
+        <span class="nav-item-badge" id="docsBadge">0</span>
+      </button>
+      <button class="nav-item" onclick="showPage('profile',this)">
+        <span class="nav-item-icon">👤</span> Profile
+      </button>
+    </nav>
+
+    <div class="sidebar-user" onclick="showPage('profile',this)">
+      <div class="sidebar-avatar" id="avatarLetter">?</div>
+      <div>
+        <div class="sidebar-user-name" id="userName">Loading...</div>
+        <div class="sidebar-user-plan" id="userPlan">Free Plan</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- =========== MAIN =========== -->
+  <div class="main">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+        <span class="topbar-title" id="pageTitle">Home</span>
+      </div>
+      <div class="topbar-right">
+        <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">🌙</button>
+      </div>
+    </header>
+
+    <!-- ====== HOME PAGE ====== -->
+    <div class="page" id="page-home">
+
+      <!-- Upgrade Banner -->
+      <div class="upgrade-banner" id="upgradeBanner" onclick="upgradePlan()">
+        <span class="upgrade-banner-emoji">⚡</span>
+        <div class="upgrade-banner-text">
+          <div class="upgrade-banner-title">Upgrade to Pro — Unlimited documents, MP3 downloads & AI voices</div>
+          <div class="upgrade-banner-sub">Free plan · 5 documents / month</div>
+        </div>
+        <button class="upgrade-banner-btn" onclick="event.stopPropagation();upgradePlan()">Upgrade $12/mo</button>
+      </div>
+
+      <!-- Upload Zone -->
+      <div class="upload-zone" id="dropZone"
+        onclick="document.getElementById('fileInput').click()"
+        ondragover="onDragOver(event)"
+        ondragleave="onDragLeave(event)"
+        ondrop="onDrop(event)">
+        <div class="upload-icon">☁️</div>
+        <div class="upload-title">Drop your document here</div>
+        <div class="upload-sub">PDF, Word, PowerPoint, TXT, Image — up to 100MB</div>
+        <button class="upload-btn" onclick="event.stopPropagation(); document.getElementById('fileInput').click()">
+          📂 Choose File
+        </button>
+        <div class="upload-formats">
+          <span class="fmt-tag">PDF</span>
+          <span class="fmt-tag">DOCX</span>
+          <span class="fmt-tag">PPTX</span>
+          <span class="fmt-tag">TXT</span>
+          <span class="fmt-tag">JPG</span>
+          <span class="fmt-tag">PNG</span>
+        </div>
+      </div>
+      <input type="file" id="fileInput" style="display:none"
+        accept=".pdf,.docx,.pptx,.txt,.jpg,.jpeg,.png,.webp" multiple
+        onchange="handleFiles(this.files)" />
+
+      <!-- Upload progress -->
+      <div id="uploadItems" class="upload-items"></div>
+
+      <!-- Recent docs -->
+      <div class="section-head">
+        <span class="section-title">Recent Documents</span>
+        <span class="section-count" id="homeDocCount">0 files</span>
+      </div>
+      <div class="docs-list" id="homeDocsList">
+        <div class="empty">
+          <div class="empty-icon">📂</div>
+          <div class="empty-title">No documents yet</div>
+          <div class="empty-sub">Upload your first document above to get started</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== DOCS PAGE ====== -->
+    <div class="page hidden" id="page-docs">
+      <div class="section-head">
+        <span class="section-title">All Documents</span>
+        <span class="section-count" id="allDocCount">0 files</span>
+      </div>
+      <div class="docs-list" id="allDocsList">
+        <div class="empty">
+          <div class="empty-icon">📁</div>
+          <div class="empty-title">No documents yet</div>
+          <div class="empty-sub">Go to Home and upload a document</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== PROFILE PAGE ====== -->
+    <div class="page hidden" id="page-profile">
+      <div class="profile-wrap">
+
+        <!-- Card 1: Info & Settings -->
+        <div class="pcard">
+          <div class="profile-avatar-row">
+            <div class="profile-avatar-circle" id="profileAvatar">?</div>
+            <div style="flex:1;min-width:0;">
+              <div class="profile-user-name" id="profileName">—</div>
+              <div class="profile-user-email" id="profileEmail">—</div>
+              <span class="plan-badge" id="profilePlanBadge">Free Plan</span>
+            </div>
+          </div>
+
+          <div class="pfield">
+            <label>Display Name</label>
+            <input id="profileNameInput" type="text" placeholder="Your full name" />
+          </div>
+          <div class="pfield" style="margin-bottom:20px;">
+            <label>Default Voice</label>
+            <select id="profileVoice">
+              <option value="alloy">🎙 Alloy (Neutral)</option>
+              <option value="echo">🎙 Echo (Male)</option>
+              <option value="fable">🎙 Fable (British)</option>
+              <option value="onyx">🎙 Onyx (Deep Male)</option>
+              <option value="nova">🎙 Nova (Female)</option>
+              <option value="shimmer">🎙 Shimmer (Soft Female)</option>
+            </select>
+          </div>
+          <button id="saveProfileBtn" onclick="saveProfile()"
+            style="height:44px;padding:0 24px;background:linear-gradient(135deg,#4F46E5,#7C3AED);color:#fff;border:none;border-radius:12px;font-size:0.9rem;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 4px 12px rgba(79,70,229,0.3);transition:all 0.2s;">
+            Save Changes
+          </button>
+        </div>
+
+        <!-- Card 2: Upgrade -->
+        <div class="upgrade-card">
+          <div class="upgrade-card-head">
+            <span style="font-size:1.6rem;">⚡</span>
+            <div>
+              <div class="upgrade-card-title" id="upgradePlanTitle">Upgrade to Pro</div>
+            </div>
+          </div>
+          <div class="upgrade-card-sub">Unlock unlimited documents, MP3 downloads & all AI features</div>
+          <div class="upgrade-features">
+            <span class="upgrade-feat">✓ Unlimited docs</span>
+            <span class="upgrade-feat">✓ MP3 download</span>
+            <span class="upgrade-feat">✓ 6 AI voices</span>
+            <span class="upgrade-feat">✓ Translation</span>
+            <span class="upgrade-feat">✓ Chat with doc</span>
+          </div>
+          <button class="upgrade-btn" onclick="upgradePlan()">⚡ Upgrade to Pro — $12/mo</button>
+        </div>
+
+        <!-- Card 3: Account Actions -->
+        <div class="pcard">
+          <div class="pcard-title">Account</div>
+          <button class="account-btn signout" onclick="logout()">
+            <span class="account-btn-icon">🚪</span>
+            <div>
+              <div class="account-btn-title">Sign Out</div>
+              <div class="account-btn-sub">Sign out of this device</div>
+            </div>
+          </button>
+          <button class="account-btn danger" onclick="openDeleteModal()">
+            <span class="account-btn-icon">🗑️</span>
+            <div>
+              <div class="account-btn-title">Delete Account</div>
+              <div class="account-btn-sub">Permanently remove all your data</div>
+            </div>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Delete Account Modal -->
+    <div class="modal-overlay" id="deleteModal">
+      <div class="modal-box">
+        <div class="modal-icon">⚠️</div>
+        <div class="modal-title">Delete Account?</div>
+        <div class="modal-desc">This will permanently delete your account, all documents and audio files. <strong>This cannot be undone.</strong></div>
+        <label style="font-size:0.78rem;font-weight:700;color:#94A3B8;display:block;margin-bottom:6px;text-align:center;">Type <strong style="color:#EF4444;">DELETE</strong> to confirm</label>
+        <input class="modal-input" id="deleteConfirmInput" type="text" placeholder="DELETE"
+          oninput="onDeleteInput(this.value)" />
+        <div class="modal-actions">
+          <button class="modal-cancel" onclick="closeDeleteModal()">Cancel</button>
+          <button class="modal-danger" id="confirmDeleteBtn" onclick="doDeleteAccount()" disabled>Delete Forever</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ====== GENERATE AUDIO PANEL (slide up from bottom) ====== -->
+<div class="gen-panel" id="genPanel">
+  <div class="gen-panel-inner">
+    <div class="gen-panel-doc">
+      <span class="gen-panel-doc-icon" id="genDocIcon">📄</span>
+      <div>
+        <div class="gen-panel-doc-name" id="genDocName">Document</div>
+        <div class="gen-panel-doc-words" id="genDocWords">— words</div>
+      </div>
+    </div>
+
+    <select class="gen-select" id="genVoice">
+      <option value="alloy">🎙 Alloy (Neutral)</option>
+      <option value="echo">🎙 Echo (Male)</option>
+      <option value="fable">🎙 Fable (British)</option>
+      <option value="onyx">🎙 Onyx (Deep)</option>
+      <option value="nova">🎙 Nova (Female)</option>
+      <option value="shimmer">🎙 Shimmer (Soft)</option>
+    </select>
+
+    <select class="gen-select" id="genContent">
+      <option value="original">📄 Full Document</option>
+      <option value="summary">📝 AI Summary</option>
+      <option value="keypoints">🔑 Key Points</option>
+    </select>
+
+    <!-- Free: Read Aloud via browser Web Speech API -->
+    <button class="gen-btn" id="readAloudBtn" onclick="readAloud()"
+      style="background:linear-gradient(135deg,#059669,#0891B2);"
+      title="100% Free — uses your browser's built-in voice">
+      🔊 Read Aloud <span style="font-size:0.7rem;opacity:0.8;">(Free)</span>
+    </button>
+
+    <!-- Premium: Generate MP3 via OpenAI or Google TTS -->
+    <button class="gen-btn" id="genBtn" onclick="generateAudio()">
+      🎙️ Generate MP3
+    </button>
+
+    <button class="gen-close" onclick="closeGenPanel()">✕</button>
+  </div>
+</div>
+
+<!-- ====== AUDIO PLAYER (fixed bottom) ====== -->
+<div class="player" id="player">
+  <div class="player-inner">
+    <div class="player-top">
+      <span class="player-doc-icon" id="playerIcon">🎵</span>
+      <span class="player-doc-name" id="playerName">—</span>
+      <span class="player-voice" id="playerVoice">—</span>
+      <button class="player-close-btn" onclick="closePlayer()">✕</button>
+    </div>
+
+    <div class="player-seek-row">
+      <span class="player-time" id="playerCur">0:00</span>
+      <input type="range" class="player-seek" id="playerSeek" value="0" min="0" max="100" oninput="seekTo(this.value)" />
+      <span class="player-time" id="playerDur">0:00</span>
+    </div>
+
+    <div class="player-bottom">
+      <div style="width:80px;"></div>
+      <div class="player-controls">
+        <button class="player-ctrl" onclick="skip(-15)" title="−15s">⏪</button>
+        <button class="player-play" id="playBtn" onclick="togglePlay()">▶</button>
+        <button class="player-ctrl" onclick="skip(15)" title="+15s">⏩</button>
+      </div>
+      <div class="player-right">
+        <select class="player-speed" id="speedSel" onchange="setSpeed(this.value)">
+          <option value="0.75">0.75×</option>
+          <option value="1" selected>1×</option>
+          <option value="1.25">1.25×</option>
+          <option value="1.5">1.5×</option>
+          <option value="2">2×</option>
+        </select>
+        <a class="player-dl" id="playerDl" href="#" download>⬇ MP3</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/scripts/app.js"></script>
+<script>
+// ===========================================================
+// State
+// ===========================================================
+let currentUser   = null;
+let allDocs       = [];
+let activeDocId   = null;
+let audio         = new Audio();
+let isPlaying     = false;
+
+const API = (path, method='GET', body) => {
+  const token = getToken();
+  const h = { 'Content-Type':'application/json' };
+  if (token) h['Authorization'] = `Bearer ${token}`;
+  return fetch(`/api${path}`, { method, headers:h, body: body ? JSON.stringify(body) : undefined })
+    .then(async r => { const d = await r.json().catch(()=>({})); if(!r.ok) throw new Error(d.error||'Error'); return d; });
+};
+
+// ===========================================================
+// Boot
+// ===========================================================
+document.addEventListener('DOMContentLoaded', async () => {
+  if (!isLoggedIn()) { window.location.href = '/login'; return; }
+  initTheme();
+  initAudio();
+  await loadUser();
+  await loadDocs();
+});
+
+async function loadUser() {
+  try {
+    const d = await API('/auth/me');
+    currentUser = d.user;
+    const letter = (currentUser.name||'?')[0].toUpperCase();
+    setText('avatarLetter', letter);
+    setText('userName', currentUser.name||'User');
+    setText('userPlan', cap(currentUser.subscription?.plan||'free') + ' Plan');
+    setText('profileName', currentUser.name||'');
+    setText('profileEmail', currentUser.email||currentUser.phone||'');
+    setText('profileAvatar', letter);
+    const pni = document.getElementById('profileNameInput');
+    if (pni) pni.value = currentUser.name || '';
+    const pv = document.getElementById('profileVoice');
+    if (pv && currentUser.preferences?.defaultVoice) pv.value = currentUser.preferences.defaultVoice;
+    const plan = currentUser.subscription?.plan || 'free';
+    setText('profilePlanBadge', cap(plan) + ' Plan');
+    const upgradeTitle = document.getElementById('upgradePlanTitle');
+    if (upgradeTitle) upgradeTitle.textContent = plan === 'free' ? 'Upgrade to Pro' : '⭐ ' + cap(plan) + ' Plan Active';
+    // Hide upgrade banner on home if already pro
+    const banner = document.getElementById('upgradeBanner');
+    if (banner) banner.style.display = plan === 'free' ? '' : 'none';
+  } catch(e) { console.error(e); }
+}
+
+async function loadDocs() {
+  try {
+    const d = await API('/documents?limit=50');
+    allDocs = d.documents || [];
+    setText('docsBadge', d.total || 0);
+    setText('homeDocCount', `${allDocs.length} file${allDocs.length!==1?'s':''}`);
+    setText('allDocCount',  `${allDocs.length} file${allDocs.length!==1?'s':''}`);
+    renderDocs(allDocs, 'homeDocsList');
+    renderDocs(allDocs, 'allDocsList');
+  } catch(e) { console.error(e); }
+}
+
+// ===========================================================
+// Render document cards
+// ===========================================================
+function renderDocs(docs, listId) {
+  const el = document.getElementById(listId);
+  if (!el) return;
+  if (!docs.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">📂</div><div class="empty-title">No documents yet</div><div class="empty-sub">Upload a document above to get started</div></div>`;
+    return;
+  }
+  el.innerHTML = docs.map(doc => {
+    const ext   = doc.originalName.split('.').pop().toLowerCase();
+    const icon  = docIcon(ext);
+    const cls   = docIconClass(ext);
+    const words = doc.wordCount ? `${doc.wordCount.toLocaleString()} words` : '';
+    const date  = new Date(doc.createdAt).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+    const hasAudio = doc.audioFiles?.length > 0;
+
+    return `
+    <div class="doc-card" onclick="selectDoc('${doc._id}')">
+      <div class="doc-icon ${cls}">${icon}</div>
+      <div class="doc-info">
+        <div class="doc-name">${esc(doc.originalName)}</div>
+        <div class="doc-meta">
+          <span>${date}</span>
+          ${words ? `<span class="doc-meta-dot"></span><span>${words}</span>` : ''}
+          ${hasAudio ? `<span class="doc-meta-dot"></span><span style="color:#4F46E5;">🎵 Audio ready</span>` : ''}
+        </div>
+      </div>
+      <div class="doc-actions" onclick="event.stopPropagation()">
+        ${statusBadge(doc.status)}
+        ${doc.status === 'completed' ? `
+          <button class="icon-btn" onclick="selectDoc('${doc._id}')" title="Generate Audio">🎙️</button>
+          ${hasAudio ? `<button class="icon-btn" onclick="playLatestAudio('${doc._id}')" title="Play">▶</button>` : ''}
+        ` : ''}
+        <button class="icon-btn danger" onclick="deleteDoc('${doc._id}')" title="Delete">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function statusBadge(s) {
+  if (s==='completed')  return `<span class="badge badge-ready">✓ Ready</span>`;
+  if (s==='processing') return `<span class="badge badge-processing animate-pulse">⏳ Processing</span>`;
+  if (s==='error')      return `<span class="badge badge-error">✗ Error</span>`;
+  return `<span class="badge badge-processing animate-pulse">⏳ Uploading</span>`;
+}
+
+// ===========================================================
+// Select doc → show Generate panel
+// ===========================================================
+function selectDoc(docId) {
+  const doc = allDocs.find(d => d._id === docId);
+  if (!doc || doc.status !== 'completed') return;
+  activeDocId = docId;
+
+  const ext = doc.originalName.split('.').pop().toLowerCase();
+  setText('genDocIcon', docIcon(ext));
+  setText('genDocName', doc.originalName);
+  setText('genDocWords', doc.wordCount ? `${doc.wordCount.toLocaleString()} words extracted` : 'Ready to convert');
+
+  // Set default voice from user prefs
+  const genVoice = document.getElementById('genVoice');
+  if (genVoice && currentUser?.preferences?.defaultVoice) genVoice.value = currentUser.preferences.defaultVoice;
+
+  document.getElementById('genPanel').classList.add('open');
+}
+
+function closeGenPanel() {
+  document.getElementById('genPanel').classList.remove('open');
+  activeDocId = null;
+}
+
+// ===========================================================
+// Generate Audio
+// ===========================================================
+async function generateAudio() {
+  if (!activeDocId) return;
+  const voice    = document.getElementById('genVoice').value;
+  const textType = document.getElementById('genContent').value;
+  const btn      = document.getElementById('genBtn');
+
+  btn.disabled = true;
+  btn.innerHTML = `<div class="spin"></div> Generating...`;
+
+  try {
+    const data = await API(`/audio/${activeDocId}/generate`, 'POST', { voice, textType, speed: 1.0 });
+    showToast('Audio generated! 🎉', 'success');
+    closeGenPanel();
+
+    // Auto-play
+    const af = data.audioFile;
+    if (af) startPlayer(af, allDocs.find(d => d._id === activeDocId));
+
+    await loadDocs();
+  } catch(err) {
+    showToast(err.message || 'Generation failed', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '🎙️ Generate Audio';
+  }
+}
+
+// ===========================================================
+// Play latest audio for a doc
+// ===========================================================
+async function playLatestAudio(docId) {
+  try {
+    const data = await API(`/audio/${docId}/files`);
+    const files = data.audioFiles || [];
+    if (!files.length) { showToast('No audio yet — click 🎙️ to generate', 'info'); return; }
+    const af  = files[0];
+    const doc = allDocs.find(d => d._id === docId);
+    startPlayer(af, doc);
+  } catch(e) {
+    showToast('Could not load audio', 'error');
+  }
+}
+
+// ===========================================================
+// Audio Player
+// ===========================================================
+function initAudio() {
+  audio.addEventListener('timeupdate', () => {
+    const pct = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
+    const seekEl = document.getElementById('playerSeek');
+    if (seekEl) seekEl.value = pct;
+    setText('playerCur', fmt(audio.currentTime));
+  });
+  audio.addEventListener('loadedmetadata', () => setText('playerDur', fmt(audio.duration)));
+  audio.addEventListener('ended', () => {
+    isPlaying = false;
+    setText('playBtn', '▶');
+  });
+}
+
+function startPlayer(audioFile, doc) {
+  const url = audioFile.url || `/audio/${audioFile.fileName}`;
+  audio.src = url;
+  audio.load();
+  audio.play().then(() => {
+    isPlaying = true;
+    setText('playBtn', '⏸');
+  }).catch(() => showToast('Playback failed', 'error'));
+
+  const ext = doc?.originalName?.split('.').pop().toLowerCase() || 'doc';
+  setText('playerIcon', docIcon(ext));
+  setText('playerName', doc?.originalName || 'Audio');
+  setText('playerVoice', `${audioFile.voice || 'alloy'} · ${audioFile.speed || 1}×`);
+
+  const dlBtn = document.getElementById('playerDl');
+  if (dlBtn) { dlBtn.href = url; dlBtn.download = audioFile.fileName || 'audio.mp3'; }
+
+  document.getElementById('player').classList.add('open');
+  // Close gen panel if open
+  document.getElementById('genPanel').classList.remove('open');
+}
+
+function togglePlay() {
+  if (!audio.src) return;
+  if (audio.paused) { audio.play(); isPlaying=true; setText('playBtn','⏸'); }
+  else              { audio.pause(); isPlaying=false; setText('playBtn','▶'); }
+}
+
+function seekTo(val) {
+  if (audio.duration) audio.currentTime = (val/100) * audio.duration;
+}
+
+function skip(secs) {
+  audio.currentTime = Math.max(0, Math.min(audio.duration||0, audio.currentTime + secs));
+}
+
+function setSpeed(v) { audio.playbackRate = parseFloat(v); }
+
+function closePlayer() {
+  audio.pause();
+  audio.src = '';
+  isPlaying = false;
+  document.getElementById('player').classList.remove('open');
+}
+
+// ===========================================================
+// Upload
+// ===========================================================
+function onDragOver(e)  { e.preventDefault(); document.getElementById('dropZone').classList.add('over'); }
+function onDragLeave(e) { document.getElementById('dropZone').classList.remove('over'); }
+function onDrop(e) {
+  e.preventDefault();
+  document.getElementById('dropZone').classList.remove('over');
+  handleFiles(e.dataTransfer.files);
+}
+
+async function handleFiles(fileList) {
+  const allowed = ['.pdf','.docx','.pptx','.txt','.jpg','.jpeg','.png','.webp'];
+  const files   = [...fileList].filter(f => {
+    const ext = '.'+f.name.split('.').pop().toLowerCase();
+    if (!allowed.includes(ext)) { showToast(`${f.name}: unsupported type`, 'error'); return false; }
+    if (f.size > 100*1024*1024)  { showToast(`${f.name}: too large (max 100MB)`, 'error'); return false; }
+    return true;
+  });
+  for (const f of files) await uploadFile(f);
+}
+
+async function uploadFile(file) {
+  const id    = `up-${Date.now()}`;
+  const list  = document.getElementById('uploadItems');
+  const ext   = file.name.split('.').pop().toLowerCase();
+
+  list.insertAdjacentHTML('beforeend', `
+    <div class="upload-item" id="${id}">
+      <div class="upload-item-icon">${docIcon(ext)}</div>
+      <div class="upload-item-info">
+        <div class="upload-item-name">${esc(file.name)}</div>
+        <div class="upload-item-size">${fmtSize(file.size)}</div>
+        <div class="upload-bar-wrap"><div class="upload-bar" id="bar-${id}" style="width:0%"></div></div>
+      </div>
+      <div class="upload-item-status" id="st-${id}" style="color:#F59E0B;">Uploading...</div>
+    </div>`);
+
+  try {
+    const formData = new FormData();
+    formData.append('document', file);
+    const token = getToken();
+
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/documents/upload');
+    if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+    xhr.upload.onprogress = e => {
+      if (e.lengthComputable) {
+        const pct = Math.round(e.loaded/e.total*100);
+        const barEl = document.getElementById(`bar-${id}`);
+        if (barEl) barEl.style.width = pct + '%';
+      }
+    };
+
+    const result = await new Promise((res, rej) => {
+      xhr.onload = () => {
+        const d = JSON.parse(xhr.responseText);
+        xhr.status < 300 ? res(d) : rej(new Error(d.error||'Upload failed'));
+      };
+      xhr.onerror = () => rej(new Error('Network error'));
+      xhr.send(formData);
+    });
+
+    setText(`st-${id}`, '⏳ Processing...');
+    showToast(`${file.name} uploaded!`, 'success');
+
+    pollStatus(result.document._id, id);
+    document.getElementById('fileInput').value = '';
+  } catch(err) {
+    setText(`st-${id}`, '✗ Failed');
+    document.getElementById(`st-${id}`).style.color = '#EF4444';
+    showToast(`Upload failed: ${err.message}`, 'error');
+  }
+}
+
+function pollStatus(docId, itemId) {
+  const iv = setInterval(async () => {
+    try {
+      const d = await API(`/documents/${docId}/status`);
+      if (d.status === 'completed') {
+        clearInterval(iv);
+        setText(`st-${itemId}`, '✓ Ready');
+        document.getElementById(`st-${itemId}`).style.color = '#22C55E';
+        const bar = document.getElementById(`bar-${itemId}`);
+        if (bar) bar.style.width = '100%';
+        showToast('Document ready! Click 🎙️ to generate audio.', 'success');
+        await loadDocs();
+        setTimeout(() => document.getElementById(itemId)?.remove(), 4000);
+      } else if (d.status === 'error') {
+        clearInterval(iv);
+        setText(`st-${itemId}`, '✗ Error');
+        document.getElementById(`st-${itemId}`).style.color = '#EF4444';
+      }
+    } catch { clearInterval(iv); }
+  }, 3000);
+}
+
+// ===========================================================
+// Doc actions
+// ===========================================================
+async function deleteDoc(docId) {
+  if (!confirm('Delete this document?')) return;
+  try {
+    await API(`/documents/${docId}`, 'DELETE');
+    showToast('Deleted', 'success');
+    await loadDocs();
+  } catch(e) { showToast(e.message, 'error'); }
+}
+
+async function saveProfile() {
+  const voice = document.getElementById('profileVoice').value;
+  const name  = document.getElementById('profileNameInput')?.value?.trim();
+  const btn   = document.getElementById('saveProfileBtn');
+  if (btn) { btn.textContent = 'Saving...'; btn.disabled = true; }
+  try {
+    await API('/auth/profile', 'PUT', { name, preferences: { defaultVoice: voice } });
+    showToast('Profile saved ✓', 'success');
+    await loadUser();
+  } catch(e) {
+    showToast(e.message, 'error');
+  } finally {
+    if (btn) { btn.textContent = 'Save Changes'; btn.disabled = false; }
+  }
+}
+
+function logout() {
+  clearToken();
+  showToast('Signed out. See you soon! 👋', 'info');
+  setTimeout(() => { window.location.href = '/'; }, 800);
+}
+
+// ---- Delete Account Modal ----
+function openDeleteModal() {
+  const modal = document.getElementById('deleteModal');
+  const input = document.getElementById('deleteConfirmInput');
+  const btn   = document.getElementById('confirmDeleteBtn');
+  if (input) input.value = '';
+  if (btn)   btn.disabled = true;
+  if (modal) modal.classList.add('show');
+}
+function closeDeleteModal() {
+  document.getElementById('deleteModal')?.classList.remove('show');
+}
+function onDeleteInput(val) {
+  const btn = document.getElementById('confirmDeleteBtn');
+  if (btn) btn.disabled = val !== 'DELETE';
+}
+async function doDeleteAccount() {
+  const btn = document.getElementById('confirmDeleteBtn');
+  if (btn) { btn.textContent = 'Deleting...'; btn.disabled = true; }
+  try {
+    await API('/auth/account', 'DELETE');
+    clearToken();
+    closeDeleteModal();
+    showToast('Account deleted. Goodbye! 👋', 'info');
+    setTimeout(() => { window.location.href = '/'; }, 1200);
+  } catch(e) {
+    showToast(e.message, 'error');
+    if (btn) { btn.textContent = 'Delete Forever'; btn.disabled = false; }
+  }
+}
+// Close modal on backdrop click
+document.addEventListener('click', e => {
+  const modal = document.getElementById('deleteModal');
+  if (e.target === modal) closeDeleteModal();
+});
+
+// ---- Upgrade Plan ----
+function upgradePlan() {
+  showToast('Upgrade coming soon! We\'ll notify you 🚀', 'info');
+}
+
+// ===========================================================
+// Page navigation
+// ===========================================================
+const pageTitles = { home:'Home', docs:'My Documents', profile:'Profile' };
+function showPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  const pg = document.getElementById(`page-${name}`);
+  if (pg) pg.classList.remove('hidden');
+  if (btn) btn.classList.add('active');
+  setText('pageTitle', pageTitles[name] || name);
+  if (window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('open');
+}
+
+function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+
+// ===========================================================
+// Theme
+// ===========================================================
+function initTheme() {
+  const saved = localStorage.getItem('echodocs_theme') || 'light';
+  applyTheme(saved);
+}
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  localStorage.setItem('echodocs_theme', t);
+  setText('themeBtn', t === 'dark' ? '☀️' : '🌙');
+}
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme') || 'light';
+  applyTheme(cur === 'dark' ? 'light' : 'dark');
+}
+
+// ===========================================================
+// Toast
+// ===========================================================
+function showToast(msg, type='info', dur=3500) {
+  const c = document.getElementById('toast-container');
+  const icons = { success:'✅', error:'❌', warning:'⚠️', info:'ℹ️' };
+  const t = document.createElement('div');
+  t.className = `toast toast-${type}`;
+  t.innerHTML = `<span>${icons[type]||'ℹ️'}</span><span>${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(() => { t.classList.add('removing'); setTimeout(()=>t.remove(), 300); }, dur);
+}
+
+// ===========================================================
+// Helpers
+// ===========================================================
+function setText(id, val) { const e=document.getElementById(id); if(e) e.textContent=val; }
+function cap(s) { return s ? s[0].toUpperCase()+s.slice(1) : ''; }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmt(secs) {
+  if (!secs||isNaN(secs)) return '0:00';
+  return `${Math.floor(secs/60)}:${Math.floor(secs%60).toString().padStart(2,'0')}`;
+}
+function fmtSize(b) {
+  if (b<1024) return b+'B';
+  if (b<1048576) return (b/1024).toFixed(1)+'KB';
+  return (b/1048576).toFixed(1)+'MB';
+}
+function docIcon(ext) {
+  return {pdf:'📕',docx:'📘',doc:'📘',pptx:'📙',ppt:'📙',txt:'📄',jpg:'🖼️',jpeg:'🖼️',png:'🖼️',webp:'🖼️'}[ext] || '📄';
+}
+function docIconClass(ext) {
+  return {pdf:'doc-icon-pdf',docx:'doc-icon-docx',doc:'doc-icon-docx',pptx:'doc-icon-pptx',ppt:'doc-icon-pptx',txt:'doc-icon-txt'}[ext] || 'doc-icon-image';
+}
+function isLoggedIn() { return !!localStorage.getItem('echodocs_token'); }
+function getToken()   { return localStorage.getItem('echodocs_token'); }
+function clearToken() { localStorage.removeItem('echodocs_token'); }
+
+// ===========================================================
+// 🔊 FREE Read Aloud — Web Speech API (browser built-in)
+// ===========================================================
+let speechUtterance = null;
+let speechText      = '';
+let speechPaused    = false;
+
+async function readAloud() {
+  if (!activeDocId) return;
+
+  // If already speaking, toggle pause/resume
+  if (window.speechSynthesis.speaking && !speechPaused) {
+    window.speechSynthesis.pause();
+    speechPaused = true;
+    setText('readAloudBtn', '▶ Resume (Free)');
+    return;
+  }
+  if (speechPaused) {
+    window.speechSynthesis.resume();
+    speechPaused = false;
+    setText('readAloudBtn', '⏸ Pause (Free)');
+    return;
+  }
+
+  // Fetch doc text
+  const btn = document.getElementById('readAloudBtn');
+  btn.disabled = true;
+  btn.innerHTML = `<div class="spin"></div> Loading...`;
+
+  try {
+    const doc  = await API(`/documents/${activeDocId}`);
+    const d    = doc.document;
+    const type = document.getElementById('genContent').value;
+
+    if (type === 'summary')   speechText = d.aiContent?.summary   || d.extractedText;
+    else if (type === 'keypoints') speechText = (d.aiContent?.keyPoints||[]).join('. ') || d.extractedText;
+    else                      speechText = d.extractedText;
+
+    if (!speechText || speechText.length < 5) {
+      showToast('No text found in this document', 'warning');
+      btn.disabled = false;
+      btn.innerHTML = '🔊 Read Aloud <span style="font-size:0.7rem;opacity:0.8;">(Free)</span>';
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+
+    // Pick browser voice
+    const voices     = window.speechSynthesis.getVoices();
+    const enVoice    = voices.find(v => v.lang.startsWith('en') && v.localService) || voices[0];
+
+    speechUtterance       = new SpeechSynthesisUtterance(speechText);
+    speechUtterance.voice = enVoice || null;
+    speechUtterance.rate  = 1.0;
+    speechUtterance.pitch = 1.0;
+
+    speechUtterance.onstart = () => {
+      speechPaused = false;
+      btn.disabled = false;
+      btn.innerHTML = '⏸ Pause <span style="font-size:0.7rem;opacity:0.8;">(Free)</span>';
+      // Show player bar with Web Speech controls
+      showSpeechPlayer(d.originalName);
+    };
+    speechUtterance.onend = () => {
+      speechPaused = false;
+      btn.disabled = false;
+      btn.innerHTML = '🔊 Read Aloud <span style="font-size:0.7rem;opacity:0.8;">(Free)</span>';
+      setText('playBtn', '▶');
+    };
+    speechUtterance.onerror = (e) => {
+      btn.disabled = false;
+      btn.innerHTML = '🔊 Read Aloud <span style="font-size:0.7rem;opacity:0.8;">(Free)</span>';
+      showToast('Speech failed: ' + e.error, 'error');
+    };
+
+    window.speechSynthesis.speak(speechUtterance);
+    closeGenPanel();
+
+  } catch(err) {
+    showToast(err.message, 'error');
+    btn.disabled = false;
+    btn.innerHTML = '🔊 Read Aloud <span style="font-size:0.7rem;opacity:0.8;">(Free)</span>';
+  }
+}
+
+function showSpeechPlayer(docName) {
+  setText('playerIcon', '🔊');
+  setText('playerName', docName || 'Reading aloud...');
+  setText('playerVoice', 'Browser Voice · Free');
+  setText('playBtn', '⏸');
+  document.getElementById('playerSeek').value = 0;
+  document.getElementById('playerDl').style.display = 'none';
+  document.getElementById('player').classList.add('open');
+
+  // Override play button for speech
+  document.getElementById('playBtn').onclick = toggleSpeech;
+}
+
+function toggleSpeech() {
+  if (window.speechSynthesis.speaking && !speechPaused) {
+    window.speechSynthesis.pause();
+    speechPaused = true;
+    setText('playBtn', '▶');
+  } else if (speechPaused) {
+    window.speechSynthesis.resume();
+    speechPaused = false;
+    setText('playBtn', '⏸');
+  }
+}
+
+// Stop speech when player closes
+const _origClosePlayer = closePlayer;
+function closePlayer() {
+  window.speechSynthesis.cancel();
+  speechPaused = false;
+  document.getElementById('playerDl').style.display = '';
+  document.getElementById('playBtn').onclick = togglePlay;
+  _origClosePlayer();
+}
+
+// Pre-load voices (Chrome needs this)
+window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+</script>
+</body>
+</html>

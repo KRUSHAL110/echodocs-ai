@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- ===== SEO ===== -->
+  <title>EchoDocs AI – Turn Any Document Into an AI Audiobook</title>
+  <meta name="description" content="EchoDocs AI converts PDFs, Word docs, PowerPoint, and images into natural AI audio. Get instant summaries, key points, translations, and chat with your documents. Free to start." />
+  <meta name="keywords" content="EchoDocs AI, document to audio, PDF to speech, AI audiobook, text to speech, document converter, AI summary" />
+  <meta name="author" content="EchoDocs AI" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://echodocsai.com/" />
+
+  <!-- Open Graph (shows preview when shared on WhatsApp, Facebook etc) -->
+  <meta property="og:type"        content="website" />
+  <meta property="og:url"         content="https://echodocsai.com/" />
+  <meta property="og:title"       content="EchoDocs AI – Turn Any Document Into an AI Audiobook" />
+  <meta property="og:description" content="Upload any PDF, Word doc or image and instantly convert it to natural AI audio with summaries, key points and more." />
+  <meta property="og:image"       content="https://echodocsai.com/og-image.png" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card"        content="summary_large_image" />
+  <meta name="twitter:title"       content="EchoDocs AI – Document to Audio Converter" />
+  <meta name="twitter:description" content="Convert any document into a premium AI audiobook in seconds. Free to start." />
+  <meta name="twitter:image"       content="https://echodocsai.com/og-image.png" />
+
+  <!-- Structured Data (helps Google understand the site) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "EchoDocs AI",
+    "url": "https://echodocsai.com",
+    "description": "AI-powered document to audio converter. Convert PDFs, Word docs, PowerPoint, images into natural AI speech with summaries and chat.",
+    "applicationCategory": "ProductivityApplication",
+    "operatingSystem": "Web",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD",
+      "description": "Free plan available"
+    }
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles/main.css" />
+  <link rel="stylesheet" href="/styles/landing.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎙️</text></svg>" />
+</head>
+<body>
+  <!-- Toast container -->
+  <div id="toast-container"></div>
+
+  <!-- =========================================================
+       NAVBAR
+       ========================================================= -->
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <a href="/" class="navbar-brand">
+        <div class="navbar-logo">🎙️</div>
+        <span class="text-gradient">EchoDocs AI</span>
+      </a>
+
+      <ul class="navbar-nav">
+        <li><a href="#features" class="nav-link">Features</a></li>
+        <li><a href="#how-it-works" class="nav-link">How it Works</a></li>
+        <li><a href="#pricing" class="nav-link">Pricing</a></li>
+        <li><a href="#testimonials" class="nav-link">Reviews</a></li>
+        <li><a href="#faq" class="nav-link">FAQ</a></li>
+        <li><a href="#contact" class="nav-link">Contact</a></li>
+      </ul>
+
+      <div class="navbar-actions">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">🌙</button>
+        <a href="/login" class="btn btn-ghost btn-sm">Login</a>
+        <a href="/register" class="btn btn-primary btn-sm">Get Started</a>
+      </div>
+
+      <!-- Hamburger -->
+      <div class="hamburger" id="hamburger" aria-label="Menu" role="button" tabindex="0">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile Nav -->
+  <div class="mobile-nav" id="mobileNav">
+    <button class="theme-toggle" id="mobileThemeToggle" style="position:absolute;top:20px;right:20px;">🌙</button>
+    <a href="#features"     class="nav-link" onclick="closeMobileNav()">Features</a>
+    <a href="#how-it-works" class="nav-link" onclick="closeMobileNav()">How it Works</a>
+    <a href="#pricing"      class="nav-link" onclick="closeMobileNav()">Pricing</a>
+    <a href="#testimonials" class="nav-link" onclick="closeMobileNav()">Reviews</a>
+    <a href="#faq"          class="nav-link" onclick="closeMobileNav()">FAQ</a>
+    <a href="/login"    class="btn btn-secondary" onclick="closeMobileNav()">Login</a>
+    <a href="/register" class="btn btn-primary"   onclick="closeMobileNav()">Get Started Free</a>
+  </div>
+
+  <!-- =========================================================
+       HERO
+       ========================================================= -->
+  <section class="hero" id="home">
+    <div class="hero-bg"></div>
+    <div class="hero-blob hero-blob-1"></div>
+    <div class="hero-blob hero-blob-2"></div>
+    <div class="hero-blob hero-blob-3"></div>
+
+    <div class="container">
+      <div class="hero-grid">
+        <!-- Hero Content -->
+        <div class="hero-content">
+          <div class="hero-badge">
+            <span class="hero-badge-dot"></span>
+            ✨ Powered by GPT-4o & OpenAI TTS
+          </div>
+
+          <h1 class="hero-title">
+            Transform Any Document Into an
+            <span class="text-gradient">AI Audiobook</span>
+          </h1>
+
+          <p class="hero-description">
+            Upload PDFs, Word docs, PowerPoints, images and more. EchoDocs AI extracts, understands, summarizes and narrates your content in premium human-like voices — instantly.
+          </p>
+
+          <div class="hero-actions">
+            <a href="/dashboard" class="btn btn-primary btn-lg btn-ripple">
+              📄 Upload Document
+            </a>
+            <a href="#how-it-works" class="btn btn-secondary btn-lg">
+              ▶ See How it Works
+            </a>
+          </div>
+
+          <div class="hero-stats">
+            <div class="hero-stat">
+              <div class="hero-stat-number">8+</div>
+              <div class="hero-stat-label">File Formats</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-stat-number">6</div>
+              <div class="hero-stat-label">AI Voices</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-stat-number">10+</div>
+              <div class="hero-stat-label">Languages</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-stat-number">100MB</div>
+              <div class="hero-stat-label">Max Upload</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Visual -->
+        <div class="hero-visual">
+          <div class="hero-card-main">
+            <div class="hero-card-header">
+              <div class="hero-card-icon">📄</div>
+              <div>
+                <div class="hero-card-title">Quarterly Report 2025.pdf</div>
+                <div class="hero-card-subtitle">Processing complete • 42 pages</div>
+              </div>
+            </div>
+
+            <!-- Waveform -->
+            <div class="hero-waveform">
+              <div class="wave-bar"></div><div class="wave-bar"></div>
+              <div class="wave-bar"></div><div class="wave-bar"></div>
+              <div class="wave-bar"></div><div class="wave-bar"></div>
+              <div class="wave-bar"></div><div class="wave-bar"></div>
+              <div class="wave-bar"></div><div class="wave-bar"></div>
+              <div class="wave-bar"></div><div class="wave-bar"></div>
+            </div>
+
+            <!-- Mini player -->
+            <div class="hero-mini-player">
+              <div class="mini-play-btn">▶</div>
+              <div class="mini-track">
+                <div class="mini-track-name">🎙 Nova (Female) · 1.0×</div>
+                <div class="mini-track-progress">
+                  <div class="mini-progress-fill"></div>
+                </div>
+              </div>
+              <div style="font-size:0.78rem;color:#64748B;">2:14 / 8:30</div>
+            </div>
+          </div>
+
+          <!-- Floating Cards -->
+          <div class="hero-float-card hero-float-card-1">
+            ✅ AI Summary Ready
+          </div>
+          <div class="hero-float-card hero-float-card-2">
+            🌍 Translated to Hindi
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       TRUSTED BY
+       ========================================================= -->
+  <section style="padding:32px 0;border-top:1px solid var(--border,rgba(148,163,184,0.15));border-bottom:1px solid var(--border,rgba(148,163,184,0.15));">
+    <div class="container">
+      <p style="text-align:center;font-size:0.85rem;font-weight:600;text-transform:uppercase;letter-spacing:2px;color:var(--text-secondary,#475569);margin-bottom:24px;">Trusted by students, professionals & researchers</p>
+      <div style="display:flex;justify-content:center;align-items:center;gap:40px;flex-wrap:wrap;opacity:0.6;">
+        <span style="font-size:1.1rem;font-weight:800;letter-spacing:-0.5px;">📚 StudyHub</span>
+        <span style="font-size:1.1rem;font-weight:800;">⚡ TechNotes</span>
+        <span style="font-size:1.1rem;font-weight:800;">🏢 BizDocs</span>
+        <span style="font-size:1.1rem;font-weight:800;">🎓 EduFlow</span>
+        <span style="font-size:1.1rem;font-weight:800;">📰 NewsRead</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       FEATURES
+       ========================================================= -->
+  <section class="section" id="features">
+    <div class="container">
+      <h2 class="section-title text-gradient">Everything You Need</h2>
+      <p class="section-subtitle">A complete AI audio platform — not just text-to-speech.</p>
+
+      <div class="features-grid">
+        <div class="card feature-card animate-fade-in-up">
+          <div class="feature-icon-wrap"><span class="feature-icon">📄</span></div>
+          <h3 class="feature-title">PDF to Audio</h3>
+          <p class="feature-desc">Upload any PDF and hear it narrated in a natural human voice with chapter support.</p>
+        </div>
+        <div class="card feature-card animate-fade-in-up delay-100">
+          <div class="feature-icon-wrap"><span class="feature-icon">📝</span></div>
+          <h3 class="feature-title">Word to Audio</h3>
+          <p class="feature-desc">DOCX files are parsed and converted with preserved formatting context.</p>
+        </div>
+        <div class="card feature-card animate-fade-in-up delay-200">
+          <div class="feature-icon-wrap"><span class="feature-icon">📊</span></div>
+          <h3 class="feature-title">PowerPoint to Audio</h3>
+          <p class="feature-desc">Turn your PPTX slides into an engaging audio presentation.</p>
+        </div>
+        <div class="card feature-card animate-fade-in-up delay-300">
+          <div class="feature-icon-wrap"><span class="feature-icon">🖼️</span></div>
+          <h3 class="feature-title">Image OCR</h3>
+          <p class="feature-desc">Extract text from images, scanned docs and handwriting using AI-powered OCR.</p>
+        </div>
+        <div class="card feature-card animate-fade-in-up">
+          <div class="feature-icon-wrap"><span class="feature-icon">🧠</span></div>
+          <h3 class="feature-title">AI Summarization</h3>
+          <p class="feature-desc">Get instant intelligent summaries — read the gist before listening to the full document.</p>
+        </div>
+        <div class="card feature-card animate-fade-in-up delay-100">
+          <div class="feature-icon-wrap"><span class="feature-icon">💡</span></div>
+          <h3 class="feature-title">AI Explanation</h3>
+          <p class="feature-desc">Choose how you want content explained — simple, teacher mode, podcast style and more.</p>
+        </div>
+        <div class="card feature-card animate-fade-in-up delay-200">
+          <div class="feature-icon-wrap"><span class="feature-icon">🌍</span></div>
+          <h3 class="feature-title">Translation</h3>
+          <p class="feature-desc">Translate documents into 10+ languages before generating audio in the target language.</p>
+        </div>
+        <div class="card feature-card animate-fade-in-up delay-300">
+          <div class="feature-icon-wrap"><span class="feature-icon">🎙️</span></div>
+          <h3 class="feature-title">Natural AI Voices</h3>
+          <p class="feature-desc">6 premium voices — male, female, different accents. Preview before generating.</p>
+        </div>
+        <div class="card feature-card animate-fade-in-up">
+          <div class="feature-icon-wrap"><span class="feature-icon">⬇️</span></div>
+          <h3 class="feature-title">Download MP3</h3>
+          <p class="feature-desc">Download your generated audio as MP3 to listen offline, anytime, anywhere.</p>
+        </div>
+        <div class="card feature-card animate-fade-in-up delay-100">
+          <div class="feature-icon-wrap"><span class="feature-icon">💬</span></div>
+          <h3 class="feature-title">Chat With Doc</h3>
+          <p class="feature-desc">Ask any question about your document — like having a conversation with your notes.</p>
+        </div>
+        <div class="card feature-card animate-fade-in-up delay-200">
+          <div class="feature-icon-wrap"><span class="feature-icon">🃏</span></div>
+          <h3 class="feature-title">Flashcards</h3>
+          <p class="feature-desc">AI-generated flashcards for studying, review, and active recall from your documents.</p>
+        </div>
+        <div class="card feature-card animate-fade-in-up delay-300">
+          <div class="feature-icon-wrap"><span class="feature-icon">🌙</span></div>
+          <h3 class="feature-title">Dark Mode</h3>
+          <p class="feature-desc">Beautiful light & dark themes with smooth transitions for comfortable reading.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       HOW IT WORKS
+       ========================================================= -->
+  <section class="section" id="how-it-works">
+    <div class="container">
+      <div class="how-bg">
+        <h2 class="section-title text-gradient">How It Works</h2>
+        <p class="section-subtitle">From upload to audio in under a minute.</p>
+
+        <div class="steps-grid">
+          <div class="step-card animate-fade-in-up">
+            <div class="step-number">1</div>
+            <h3 class="step-title">Upload Your Document</h3>
+            <p class="step-desc">Drag & drop or click to upload PDFs, Word, PowerPoint, images and more — up to 100MB.</p>
+          </div>
+          <div class="step-card animate-fade-in-up delay-200">
+            <div class="step-number">2</div>
+            <h3 class="step-title">AI Processes Content</h3>
+            <p class="step-desc">Our AI extracts text, runs OCR on images, generates summaries, key points, and Q&A.</p>
+          </div>
+          <div class="step-card animate-fade-in-up delay-300">
+            <div class="step-number">3</div>
+            <h3 class="step-title">Choose Your Style</h3>
+            <p class="step-desc">Pick a voice, language, reading mode and what content to narrate — original, summary or more.</p>
+          </div>
+          <div class="step-card animate-fade-in-up delay-400">
+            <div class="step-number">4</div>
+            <h3 class="step-title">Listen & Download</h3>
+            <p class="step-desc">Stream instantly or download the MP3. Chat with your doc, create flashcards, and more.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       READING MODES
+       ========================================================= -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title text-gradient">AI Reading Modes</h2>
+      <p class="section-subtitle">Not just reading — intelligent narration tailored to your needs.</p>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;">
+        <div class="card" style="padding:20px;display:flex;align-items:center;gap:14px;">
+          <span style="font-size:1.8rem;">📖</span>
+          <div><strong>Full Document</strong><p style="font-size:0.85rem;color:var(--text-secondary,#475569);margin-top:4px;">Read the entire content</p></div>
+        </div>
+        <div class="card" style="padding:20px;display:flex;align-items:center;gap:14px;">
+          <span style="font-size:1.8rem;">🧒</span>
+          <div><strong>ELI5 Mode</strong><p style="font-size:0.85rem;color:var(--text-secondary,#475569);margin-top:4px;">Explain like I'm 10</p></div>
+        </div>
+        <div class="card" style="padding:20px;display:flex;align-items:center;gap:14px;">
+          <span style="font-size:1.8rem;">🎙️</span>
+          <div><strong>Podcast Style</strong><p style="font-size:0.85rem;color:var(--text-secondary,#475569);margin-top:4px;">Engaging host narration</p></div>
+        </div>
+        <div class="card" style="padding:20px;display:flex;align-items:center;gap:14px;">
+          <span style="font-size:1.8rem;">📚</span>
+          <div><strong>Teacher Mode</strong><p style="font-size:0.85rem;color:var(--text-secondary,#475569);margin-top:4px;">Educational tone</p></div>
+        </div>
+        <div class="card" style="padding:20px;display:flex;align-items:center;gap:14px;">
+          <span style="font-size:1.8rem;">📜</span>
+          <div><strong>Storytelling</strong><p style="font-size:0.85rem;color:var(--text-secondary,#475569);margin-top:4px;">Narrative style</p></div>
+        </div>
+        <div class="card" style="padding:20px;display:flex;align-items:center;gap:14px;">
+          <span style="font-size:1.8rem;">💼</span>
+          <div><strong>Professional</strong><p style="font-size:0.85rem;color:var(--text-secondary,#475569);margin-top:4px;">Formal narration</p></div>
+        </div>
+        <div class="card" style="padding:20px;display:flex;align-items:center;gap:14px;">
+          <span style="font-size:1.8rem;">🎤</span>
+          <div><strong>Interview Style</strong><p style="font-size:0.85rem;color:var(--text-secondary,#475569);margin-top:4px;">Q&A format</p></div>
+        </div>
+        <div class="card" style="padding:20px;display:flex;align-items:center;gap:14px;">
+          <span style="font-size:1.8rem;">🚀</span>
+          <div><strong>Motivational</strong><p style="font-size:0.85rem;color:var(--text-secondary,#475569);margin-top:4px;">Inspiring delivery</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       PRICING
+       ========================================================= -->
+  <section class="section" id="pricing">
+    <div class="container">
+      <h2 class="section-title text-gradient">Simple Pricing</h2>
+      <p class="section-subtitle">Start free. Upgrade when you need more power.</p>
+
+      <div class="pricing-grid">
+        <!-- Free -->
+        <div class="card pricing-card">
+          <div class="pricing-plan">Free</div>
+          <div class="pricing-price">$0</div>
+          <div class="pricing-period">Forever free</div>
+          <div class="pricing-features">
+            <div class="pricing-feature"><span class="pricing-check">✓</span> 5 documents / month</div>
+            <div class="pricing-feature"><span class="pricing-check">✓</span> PDF, DOCX, TXT support</div>
+            <div class="pricing-feature"><span class="pricing-check">✓</span> AI Summarization</div>
+            <div class="pricing-feature"><span class="pricing-check">✓</span> 3 AI voices</div>
+            <div class="pricing-feature"><span class="pricing-check">✓</span> Audio streaming</div>
+            <div class="pricing-feature" style="opacity:0.4;"><span>✗</span> MP3 downloads</div>
+            <div class="pricing-feature" style="opacity:0.4;"><span>✗</span> Translation</div>
+          </div>
+          <a href="/register" class="btn btn-secondary w-full" style="text-align:center;justify-content:center;">Get Started Free</a>
+        </div>
+
+        <!-- Pro -->
+        <div class="card pricing-card popular">
+          <div class="popular-badge">Most Popular</div>
+          <div class="pricing-plan">Pro</div>
+          <div class="pricing-price">$12</div>
+          <div class="pricing-period">per month</div>
+          <div class="pricing-features">
+            <div class="pricing-feature"><span class="pricing-check">✓</span> Unlimited documents</div>
+            <div class="pricing-feature"><span class="pricing-check">✓</span> All file formats</div>
+            <div class="pricing-feature"><span class="pricing-check">✓</span> All AI features</div>
+            <div class="pricing-feature"><span class="pricing-check">✓</span> 6 premium voices</div>
+            <div class="pricing-feature"><span class="pricing-check">✓</span> MP3 downloads</div>
+            <div class="pricing-feature"><span class="pricing-check">✓</span> 10+ languages</div>
+            <div class="pricing-feature"><span class="pricing-check">✓</span> Chat with documents</div>
+          </div>
+          <a href="/register" class="btn btn-secondary w-full" style="text-align:center;justify-content:center;">Start Pro Trial</a>
+        </div>
+
+        <!-- Enterprise -->
+        <div class="card pricing-card">
+          <div class="pricing-plan">Enterprise</div>
+          <div class="pricing-price">$49</div>
+          <div class="pricing-period">per month</div>
+          <div class="pricing-features">
+            <div class="pricing-feature"><span class="pricing-check">✓</span> Everything in Pro</div>
+            <div class="pricing-feature"><span class="pricing-check">✓</span> Team management</div>
+            <div class="pricing-feature"><span class="pricing-check">✓</span> API access</div>
+            <div class="pricing-feature"><span class="pricing-check">✓</span> Priority processing</div>
+            <div class="pricing-feature"><span class="pricing-check">✓</span> Custom voices</div>
+            <div class="pricing-feature"><span class="pricing-check">✓</span> SLA guarantee</div>
+            <div class="pricing-feature"><span class="pricing-check">✓</span> Dedicated support</div>
+          </div>
+          <a href="#contact" class="btn btn-secondary w-full" style="text-align:center;justify-content:center;">Contact Sales</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       TESTIMONIALS
+       ========================================================= -->
+  <section class="section" id="testimonials">
+    <div class="container">
+      <h2 class="section-title text-gradient">Loved by Users</h2>
+      <p class="section-subtitle">Join thousands of people listening smarter.</p>
+
+      <div class="testimonials-grid">
+        <div class="card testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">"I upload my research papers and listen during my commute. EchoDocs AI has completely changed how I consume academic content."</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar">P</div>
+            <div>
+              <div class="testimonial-name">Priya Sharma</div>
+              <div class="testimonial-role">PhD Student, IIT Delhi</div>
+            </div>
+          </div>
+        </div>
+        <div class="card testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">"The AI explanation modes are incredible. I use 'Explain like a teacher' for complex contracts and it makes them so understandable."</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar">M</div>
+            <div>
+              <div class="testimonial-name">Marcus Johnson</div>
+              <div class="testimonial-role">Legal Consultant</div>
+            </div>
+          </div>
+        </div>
+        <div class="card testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">"Translation + audio in Hindi has been a game changer for my parents. They can now listen to important documents in their language."</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar">R</div>
+            <div>
+              <div class="testimonial-name">Rahul Mehta</div>
+              <div class="testimonial-role">Software Engineer</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       FAQ
+       ========================================================= -->
+  <section class="section" id="faq">
+    <div class="container">
+      <h2 class="section-title text-gradient">Frequently Asked Questions</h2>
+      <p class="section-subtitle">Everything you need to know about EchoDocs AI.</p>
+
+      <div class="faq-list">
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            What file formats are supported?
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              EchoDocs AI supports PDF, DOCX (Word), PPTX (PowerPoint), TXT, JPG, JPEG, PNG, and WEBP files up to 100MB. Images are processed using OCR to extract text.
+            </div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            How accurate is the AI summarization?
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              We use GPT-4o-mini for summarization which is highly accurate. The quality depends on the document's structure and clarity. Academic papers, business reports, and well-formatted documents yield excellent results.
+            </div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            Can I download the audio file?
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              Yes! Pro and Enterprise users can download generated audio as MP3 files. Free users can stream audio online but cannot download.
+            </div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            Which languages are supported for translation?
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              We support English, Hindi, Gujarati, Spanish, French, German, Japanese, Chinese (Simplified), and Arabic. More languages are being added regularly.
+            </div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            Is my document data secure?
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              Your documents are encrypted in transit and at rest. We never share your data with third parties. You can delete your documents at any time from your dashboard.
+            </div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            Do I need an OpenAI API key?
+            <span class="faq-icon">+</span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              No — when using our hosted platform, we handle all AI infrastructure. If you're self-hosting EchoDocs, you'll need your own OpenAI API key configured in the .env file.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       CTA
+       ========================================================= -->
+  <section class="section" id="contact">
+    <div class="container">
+      <div class="cta-section">
+        <h2 class="cta-title">Start Listening Smarter Today</h2>
+        <p class="cta-subtitle">Join thousands of people who've transformed how they consume documents.</p>
+        <div class="cta-actions">
+          <a href="/register" class="btn btn-white btn-lg">
+            🚀 Get Started Free
+          </a>
+          <a href="mailto:hello@echodocs.ai" class="btn btn-outline-white btn-lg">
+            📧 Contact Us
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       FOOTER
+       ========================================================= -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="navbar-brand" style="margin-bottom:12px;">
+            <div class="navbar-logo">🎙️</div>
+            <span class="text-gradient">EchoDocs AI</span>
+          </div>
+          <p class="footer-brand-desc">
+            The most intelligent document-to-audio platform. Transform any document into a premium AI audiobook in seconds.
+          </p>
+          <div class="footer-socials">
+            <button class="social-btn" title="Twitter">𝕏</button>
+            <button class="social-btn" title="GitHub">⌨</button>
+            <button class="social-btn" title="LinkedIn">in</button>
+            <button class="social-btn" title="YouTube">▶</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="footer-col-title">Product</div>
+          <div class="footer-links">
+            <a href="#features" class="footer-link">Features</a>
+            <a href="#pricing" class="footer-link">Pricing</a>
+            <a href="#how-it-works" class="footer-link">How it Works</a>
+            <a href="/dashboard" class="footer-link">Dashboard</a>
+          </div>
+        </div>
+
+        <div>
+          <div class="footer-col-title">Company</div>
+          <div class="footer-links">
+            <a href="#" class="footer-link">About Us</a>
+            <a href="#" class="footer-link">Blog</a>
+            <a href="#" class="footer-link">Careers</a>
+            <a href="#contact" class="footer-link">Contact</a>
+          </div>
+        </div>
+
+        <div>
+          <div class="footer-col-title">Support</div>
+          <div class="footer-links">
+            <a href="#faq" class="footer-link">FAQ</a>
+            <a href="#" class="footer-link">Documentation</a>
+            <a href="#" class="footer-link">API Reference</a>
+            <a href="#" class="footer-link">Status</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span class="footer-copyright">© 2025 EchoDocs AI. All rights reserved.</span>
+        <div class="footer-legal">
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+          <a href="#">Cookie Policy</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/scripts/app.js"></script>
+  <script>
+    // FAQ toggle
+    function toggleFaq(btn) {
+      const item = btn.closest('.faq-item');
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(el => el.classList.remove('open'));
+      if (!isOpen) item.classList.add('open');
+    }
+
+    // Mobile nav
+    const hamburger = document.getElementById('hamburger');
+    const mobileNav = document.getElementById('mobileNav');
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.toggle('active');
+      mobileNav.classList.toggle('open');
+    });
+    function closeMobileNav() {
+      hamburger.classList.remove('active');
+      mobileNav.classList.remove('open');
+    }
+
+    // Scroll navbar
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+    });
+
+    // Check Google login redirect
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('login') === 'success' && params.get('token')) {
+      localStorage.setItem('echodocs_token', params.get('token'));
+      window.history.replaceState({}, '', '/');
+      window.location.href = '/dashboard';
+    }
+  </script>
+</body>
+</html>
