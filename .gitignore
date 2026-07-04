@@ -1,0 +1,8 @@
+node_modules/
+.env
+server/uploads/*
+server/audio/*
+!server/uploads/.gitkeep
+!server/audio/.gitkeep
+*.log
+.DS_Store
